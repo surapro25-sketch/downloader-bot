@@ -63,7 +63,7 @@ async def tmdb(path: str, params: dict = None):
         return response.json()
 
 def clean_query(q: str) -> str:
-    return re.sub(r"\\s+", " ", (q or "").strip())[:100]
+    return re.sub(r"\s+", " ", (q or "").strip())[:100]
 
 def media_key(kind: str, tmdb_id: int, season=None, episode=None) -> str:
     if kind == "movie":
@@ -129,7 +129,7 @@ async def movie_results(query: str):
 
 async def tv_results(query: str):
     # Accept "show name S01E02" as well as an ordinary show title.
-    match = re.match(r"^(.*?)\\s+[sS](\\d{1,2})[eE](\\d{1,2})$", query)
+    match = re.match(r"^(.*?)\s+[sS](\d{1,2})[eE](\d{1,2})$", query)
     show_query = clean_query(match.group(1)) if match else query
     data = await tmdb("/search/tv", {"query": show_query, "page": 1})
     results = []
@@ -188,7 +188,7 @@ async def answer_inline(inline_query):
         return
     try:
         # Search movies and TV in parallel; episode syntax narrows to TV.
-        if re.search(r"\\s+[sS]\\d{1,2}[eE]\\d{1,2}$", query):
+        if re.search(r"\s+[sS]\d{1,2}[eE]\d{1,2}$", query):
             results = await tv_results(query)
         else:
             movie, tv = await asyncio.gather(movie_results(query), tv_results(query), return_exceptions=True)
@@ -205,7 +205,7 @@ def parse_addfile(command: str):
     parts = (command or "").split()
     if len(parts) < 2:
         return None
-    match = re.fullmatch(r"(movie|tv):(\\d+)", parts[1], re.I)
+    match = re.fullmatch(r"(movie|tv):(\d+)", parts[1], re.I)
     if not match:
         return None
     kind, tmdb_id = match.group(1).lower(), int(match.group(2))
@@ -213,7 +213,7 @@ def parse_addfile(command: str):
         return kind, tmdb_id, None, None
     if len(parts) < 3:
         return None
-    ep = re.fullmatch(r"S(\\d{1,2})E(\\d{1,2})", parts[2], re.I)
+    ep = re.fullmatch(r"S(\d{1,2})E(\d{1,2})", parts[2], re.I)
     if not ep:
         return None
     return kind, tmdb_id, int(ep.group(1)), int(ep.group(2))
