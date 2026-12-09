@@ -157,7 +157,8 @@ async def tv_results(query: str):
                     results.append(article_result(f"e{sid}-{season_num}-{episode_num}", f"📺 {name} — {desc}", desc, msg, thumb=poster))
             continue
 
-        seasons = int(show.get("number_of_seasons") or 0)
+        details = await tmdb(f"/tv/{sid}")
+        seasons = int(details.get("number_of_seasons") or 0)
         results.append(article_result(f"tv{sid}", f"📺 {name}", f"TV series • {seasons} seasons • {overview[:100]}",
                                       f"<b>{name}</b>\n{overview[:600]}\n\nSearch a specific episode like: <code>{name} S01E01</code>",
                                       thumb=poster))
@@ -240,6 +241,9 @@ async def handle_message(message):
             await tg("sendMessage", {"chat_id": chat_id, "text": "This command is admin-only."})
             return
         video = message.get("video") or message.get("document")
+        if not video and message.get("reply_to_message"):
+            replied = message["reply_to_message"]
+            video = replied.get("video") or replied.get("document")
         if not video:
             await tg("sendMessage", {"chat_id": chat_id, "text": "Reply to an authorized video file with the /addfile command in its caption or as a reply."})
             return
